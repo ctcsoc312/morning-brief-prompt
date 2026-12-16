@@ -1,0 +1,117 @@
+<!-- Job Hunt panel, master copy (Dec 15, 2026). Three parts: CSS (goes in the template <style> before "/* legend */"), markup (goes directly below the glance grid), script (goes after the theme toggle script). The morning run changes only #jh-data and the three .jh-foot lines. -->
+<style>
+/* Job Hunt section: closed by default, opens to counts, weekly target bar and monthly burn-up. Values come from the jh-data block; the script below draws them. */
+.jh{padding:0;display:block}
+.jh>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:14px}
+.jh>summary::-webkit-details-marker{display:none}
+.jh>summary:focus-visible{outline:2px solid var(--ox);outline-offset:-2px}
+.jh-line{flex:1;font:600 16px/1.3 var(--f-serif);color:var(--ink)}
+.jh-tog{font:600 12px/1 var(--f-ui);color:var(--muted);white-space:nowrap}
+.jh-tog::after{content:"Show"}
+.jh[open] .jh-tog::after{content:"Hide"}
+.jh-body{padding:0 14px 16px;display:grid;gap:16px}
+.jh-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.jh-kpi{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--bg)}
+.jh-kpi small{display:block;font:700 10.5px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.jh-kpi b{display:block;font:700 26px/1.25 var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.jh-kpi span{display:block;font:13px/1.4 var(--f-ui);color:var(--muted)}
+.jh-head{display:flex;justify-content:space-between;gap:8px;font:13px/1.4 var(--f-ui);color:var(--muted);margin-bottom:6px}
+.jh-head b{color:var(--ink);font-weight:600}
+.jh-track{position:relative;height:12px;background:var(--bg);border:1px solid var(--line)}
+.jh-track i{position:absolute;left:0;top:0;bottom:0;background:var(--good)}
+.jh-chart svg{display:block;width:100%;height:auto}
+.jh-chart text{font:500 11px var(--f-mono);fill:var(--muted)}
+.jh-key{font:12.5px/1.5 var(--f-ui);color:var(--muted)}
+.jh-foot{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.jh-btn{display:inline-block;border:1px solid var(--ox);color:var(--ox);background:var(--surface);font:600 13px/1 var(--f-ui);padding:8px 12px;border-radius:var(--r);text-decoration:none;margin-right:10px}
+.jh-btn:hover{background:var(--ox-bg)}
+@media (max-width:640px){.jh-kpi b{font-size:22px}}
+</style>
+
+  <div class="tile" style="grid-column:1/-1;margin-bottom:16px;padding:0;--c:var(--steel)">
+    <details class="jh" id="jobHunt">
+      <summary>
+        <span class="tile-label">Job Hunt</span>
+        <span class="jh-line" id="jhLine">Applications this week and month</span>
+        <span class="pill" id="jhPace"></span>
+        <span class="jh-tog"></span>
+      </summary>
+      <div class="jh-body">
+        <div class="jh-kpis">
+          <div class="jh-kpi"><small id="jhDayLab">Yesterday</small><b id="jhDay">0</b><span id="jhDaySub"></span></div>
+          <div class="jh-kpi"><small>This week</small><b id="jhWeek">0</b><span id="jhWeekSub"></span></div>
+          <div class="jh-kpi"><small>This month</small><b id="jhMonth">0</b><span id="jhMonthSub"></span></div>
+        </div>
+        <div>
+          <div class="jh-head"><span>Weekly target</span><b id="jhBarTxt"></b></div>
+          <div class="jh-track"><i id="jhBar"></i></div>
+        </div>
+        <div>
+          <div class="jh-head"><span id="jhChartLab">Burn-up this month</span><b id="jhChartTxt"></b></div>
+          <div class="jh-chart" id="jhChart"></div>
+          <div class="jh-key">Solid line: applications so far this month. Dashed line: target pace of one per weekday. Green is on pace, yellow is behind, red is well behind.</div>
+        </div>
+        <div class="jh-foot tile-detail">
+          <div>JH_QUEUE_LINE</div>
+          <div>JH_NEXT_LINE</div>
+          <div><a class="jh-btn" href="https://claude.ai/artifact/1Bz2eNoqiC6ZzJv2M4pt3a">Open queue</a>JH_LINKS</div>
+        </div>
+      </div>
+      <script type="application/json" id="jh-data">JH_DATA</script>
+    </details>
+  </div>
+
+<script>
+(function(){
+  var el=document.getElementById('jobHunt'),raw=document.getElementById('jh-data');
+  if(!el||!raw)return;
+  try{if(localStorage.getItem('mb-jobhunt-open')==='1'){el.open=true;}}catch(e){}
+  el.addEventListener('toggle',function(){try{localStorage.setItem('mb-jobhunt-open',el.open?'1':'0');}catch(e){}});
+  var data;try{data=JSON.parse(raw.textContent);}catch(e){return;}
+  var DAY=86400000,NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function D(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2]);}
+  function wd(t){var g=new Date(t).getUTCDay();return g>0&&g<6;}
+  function prevWork(t){t-=DAY;while(!wd(t))t-=DAY;return t;}
+  var dates=(data.applied||[]).map(D),asOf=D(data.asOf),target=data.weeklyTarget||5;
+  function count(a,b){var n=0;dates.forEach(function(t){if(t>=a&&t<=b)n++;});return n;}
+  function set(id,v){var n=document.getElementById(id);if(n)n.textContent=v;}
+  var y=prevWork(asOf),y2=prevWork(y);
+  set('jhDayLab',(asOf-y===DAY)?'Yesterday':NAMES[new Date(y).getUTCDay()]);
+  var yN=count(y,y),y2N=count(y2,y2);set('jhDay',yN);set('jhDaySub',y2N+' on '+NAMES[new Date(y2).getUTCDay()]);
+  var dow=(new Date(asOf).getUTCDay()+6)%7,mon=asOf-dow*DAY;
+  var wk=count(mon,asOf),lw=count(mon-7*DAY,mon-DAY);set('jhWeek',wk);set('jhWeekSub',lw+' last week');
+  var a=new Date(asOf),yr=a.getUTCFullYear(),mo=a.getUTCMonth(),m0=Date.UTC(yr,mo,1),mEnd=Date.UTC(yr,mo+1,0),days=new Date(mEnd).getUTCDate();
+  var pm0=Date.UTC(yr,mo-1,1),pmEnd=m0-DAY;
+  var mN=count(m0,asOf),pmN=count(pm0,pmEnd);set('jhMonth',mN);set('jhMonthSub',pmN+' in '+MONTHS[new Date(pm0).getUTCMonth()]);
+  var expected=0;for(var t=mon;t<asOf;t+=DAY){if(wd(t))expected++;}
+  var gap=Math.min(expected,target)-wk,pace=(wk>=target||gap<=0)?'g':(gap<=2?'y':'r');
+  var paceTxt={g:'On pace',y:'Behind',r:'Well behind'}[pace],paceCol={g:'var(--good)',y:'var(--warn)',r:'var(--bad)'}[pace];
+  var pill=document.getElementById('jhPace');pill.className='pill '+pace;pill.textContent=paceTxt;
+  var yLab=(asOf-y===DAY)?'yesterday':'on '+NAMES[new Date(y).getUTCDay()];
+  set('jhLine',yN+' '+yLab+' · '+wk+' this week · '+mN+' this month');
+  set('jhBarTxt',wk+' of '+target);
+  var bar=document.getElementById('jhBar');bar.style.width=Math.min(100,wk/target*100)+'%';bar.style.background=paceCol;
+  var mTarget=0;for(var u=m0;u<=mEnd;u+=DAY){if(wd(u))mTarget++;}
+  set('jhChartLab','Burn-up, '+MONTHS[mo]);set('jhChartTxt',mN+' of '+mTarget);
+  var W=640,H=150,L=28,R=12,T=12,B=26,max=Math.max(mTarget,mN,1);
+  function X(day){return L+(day/days)*(W-L-R);}
+  function Y(n){return T+(1-n/max)*(H-T-B);}
+  var today=Math.round((asOf-m0)/DAY)+1,cum=0,pts=['M'+X(0)+' '+Y(0)];
+  for(var dd=1;dd<=today;dd++){var tt=m0+(dd-1)*DAY;var c=count(tt,tt);if(c){pts.push('H'+X(dd-1).toFixed(1));cum+=c;pts.push('V'+Y(cum).toFixed(1));}}
+  pts.push('H'+X(today).toFixed(1));
+  var ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',mN+' applications so far in '+MONTHS[mo]+', against a target of '+mTarget);
+  function add(tag,at,txt){var n=document.createElementNS(ns,tag);for(var k in at)n.setAttribute(k,at[k]);if(txt!=null)n.textContent=txt;svg.appendChild(n);return n;}
+  add('line',{x1:L,y1:Y(0),x2:W-R,y2:Y(0),stroke:'var(--line)','stroke-width':1});
+  add('line',{x1:X(0),y1:Y(0),x2:X(days),y2:Y(mTarget),stroke:'var(--muted)','stroke-width':1.5,'stroke-dasharray':'5 4'});
+  add('path',{d:pts.join(' '),fill:'none',stroke:paceCol,'stroke-width':2.5,'stroke-linejoin':'round'});
+  add('circle',{cx:X(today),cy:Y(cum),r:4,fill:paceCol,stroke:'var(--surface)','stroke-width':2});
+  add('text',{x:X(today)+8,y:Y(cum)-6},cum+' applied');
+  add('text',{x:W-R,y:Math.max(Y(mTarget)+14,12),'text-anchor':'end'},'Target '+mTarget);
+  add('text',{x:L,y:H-6},MONTHS[mo].slice(0,3)+' 1');
+  add('text',{x:W-R,y:H-6,'text-anchor':'end'},MONTHS[mo].slice(0,3)+' '+days);
+  document.getElementById('jhChart').appendChild(svg);
+})();
+</script>
