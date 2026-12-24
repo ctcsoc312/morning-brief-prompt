@@ -116,13 +116,20 @@ Gather, in order:
 
 Then republish: edit the template HTML with today's real content in every panel and card (including the subtitle, the weather values, the source links, and the footer's "Last updated" timestamp in ET), remove any old preview/footer disclaimer language, and delete any footer line beginning "Cloudflare mirror failed" left over from a previous run. In the footer, write the source and data-quality notes inside the details.src element, under its "Sources and data notes" summary; keep it closed (never add an open attribute). The "This page updates automatically" line, the "Last updated" line and any Cloudflare failure line stay below it, outside the details element, so they are always visible. Leave the footer line "This page updates automatically every weekday at 6:00 AM ET." as it is. Then call the Artifact tool with action "publish", the same file path convention, and url set to https://claude.ai/code/artifact/65eb0309-7476-4b6f-98b6-a62cac4316a2 so it updates in place rather than creating a new page. Do not change the favicon or title.
 
-Mirror to Cloudflare: after the Artifact is republished, deploy that exact same final HTML to the Cloudflare Worker as well, so the two stay in sync (the Worker is what's embedded live in Notion, since claude.ai blocks iframing). Use the "Cloudfare API" connector's execute() tool:
-1. Call execute() with exactly this code. Change only the first line, where html is today's finished HTML as a string. It wraps the page so that it opens only with the key, keeps the stored key, deploys, then checks its own work. accountId is pre-set in the sandbox; do not hardcode or look up an account ID.
+Mirror to Cloudflare: after the Artifact is republished, deploy that same page to the Cloudflare Worker as well, so the two stay in sync (the Worker is what's embedded live in Notion, since claude.ai blocks iframing). Use the "Cloudfare API" connector's execute() tool:
+1. Call execute() with exactly this code. Change only the first line, where content is today's finished page content as a string: everything from <div class="page"> through the </div> that closes it, which is the last line before the first plain <script> tag at the end of the body. Do not send the head, the CSS or the four end scripts: the code reuses those from the copy already on the Worker, because the design never changes in a daily run. It wraps the page so that it opens only with the key, keeps the stored key, deploys, then checks its own work. accountId is pre-set in the sandbox; do not hardcode or look up an account ID. (Whoever changes the CSS or scripts in the template must also deploy the full page to the Worker once, with the same key check.)
 ```
 async () => {
-  const html = "TODAY'S FINISHED HTML AS A JSON-ESCAPED STRING";
+  const content = "TODAY'S PAGE CONTENT AS A JSON-ESCAPED STRING";
   const base = `/accounts/${accountId}/workers/scripts/morning-brief`;
   const hasKey = async () => (await cloudflare.request({ method: "GET", path: base + "/settings" })).result.bindings.some(b => b.name === "BRIEF_KEY" && b.type === "secret_text");
+  const old = await cloudflare.request({ method: "GET", path: base + "/content/v2" });
+  const src = typeof old === "string" ? old : JSON.stringify(old);
+  const from = src.indexOf('return new Response("<!') + 'return new Response('.length;
+  const page = JSON.parse(src.slice(from, src.indexOf(', { headers: { "content-type": "text/html', from)));
+  const top = page.indexOf('<body>\n'), end = page.indexOf('\n<script>\n(function(){\n  var root');
+  if (top < 0 || end < top || !content.startsWith('<div class="page">') || !content.endsWith('</div>')) throw new Error("content or design incomplete");
+  const html = page.slice(0, top + 7) + content + page.slice(end);
   if (!html.includes('id="cards"') || !html.includes('id="s-gab"') || !html.trim().endsWith("</html>")) throw new Error("HTML incomplete");
   if (!(await hasKey())) throw new Error("access key missing");
   const code = 'export default { async fetch(request, env) {\n'
