@@ -1,0 +1,157 @@
+<!--
+  How it works section for the morning brief. Three parts: CSS, markup, script.
+  The live template (the master artifact) already holds all three. This copy is only for restoring them if one goes missing.
+  CSS goes in the page's style block, just before the comment that begins "Desktop layout".
+  Markup goes right after the closing tag of div.desk and before footer.meta. The script goes just before the last script in the body (the one that begins "Desktop only").
+-->
+
+<!-- PART 1: CSS -->
+<style>
+/* How it works section: closed by default, opens to the morning run, the inputs with today's status, and the settings. Statuses come from the hw-data block; the script below draws them. */
+.hw{--c:var(--steel);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:var(--r);margin:0 0 22px}
+.hw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:14px 18px}
+.hw>summary::-webkit-details-marker{display:none}
+.hw>summary:focus-visible{outline:2px solid var(--ox);outline-offset:-2px}
+.hw-name{font:700 17px/1.2 var(--f-serif);font-variant:small-caps;letter-spacing:.1em;color:var(--c)}
+.hw-line{flex:1;font:14px/1.4 var(--f-ui);color:var(--muted)}
+.hw-tog{font:600 12px/1 var(--f-ui);color:var(--muted);white-space:nowrap}
+.hw-tog::after{content:"Show"}
+.hw[open] .hw-tog::after{content:"Hide"}
+.hw-body{padding:4px 18px 18px;display:grid;gap:24px}
+.hw h3{margin:0 0 2px;font:600 19px/1.25 var(--f-serif);color:var(--ink)}
+.hw-sub{margin:0 0 12px;font:13.5px/1.5 var(--f-ui);color:var(--muted);max-width:90ch}
+.hw-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
+.hw-step{position:relative;border:1px solid var(--line);border-top:3px solid var(--k,var(--steel));border-radius:var(--r);padding:10px 11px 12px}
+.hw-step:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:9px;height:9px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:translateY(-50%) rotate(45deg)}
+.hw-step b{display:block;font:700 10.5px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--k,var(--steel))}
+.hw-step strong{display:block;margin:6px 0 3px;font:700 17px/1.25 var(--f-mono);color:var(--ink)}
+.hw-step span{display:block;font:13px/1.45 var(--f-ui);color:var(--muted)}
+.hw-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font:13px/1.4 var(--f-ui);color:var(--muted)}
+.hw table{width:100%;border-collapse:collapse;border:1px solid var(--line);font:14px/1.45 var(--f-ui);color:var(--ink)}
+.hw th{text-align:left;font:700 10.5px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.hw td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+.hw td:first-child{font-weight:600}
+.hw-in td:nth-child(1){width:18%}
+.hw-in td:nth-child(2){width:15%;color:var(--muted)}
+.hw-in td:nth-child(4){width:24%}
+.hw-in small{display:block;margin-top:5px;font:12.5px/1.4 var(--f-ui);color:var(--muted)}
+.hw-set td:first-child{width:22%}
+.hw-foot{margin:10px 0 0;font:13.5px/1.5 var(--f-ui);color:var(--muted);max-width:90ch}
+@media (max-width:1000px){.hw-flow{grid-template-columns:minmax(0,1fr);gap:22px}.hw-step:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-14px;transform:translateX(-50%) rotate(135deg)}}
+@media (max-width:640px){
+  .hw>summary{padding:14px}.hw-line{flex:1 1 100%;order:3}.hw-tog{margin-left:auto}.hw-body{padding:4px 14px 16px}
+  .hw table,.hw tbody,.hw tr,.hw td{display:block;width:auto!important}
+  .hw thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .hw tr{padding:10px 12px;border-top:1px solid var(--line)}
+  .hw tr:first-child{border-top:0}
+  .hw td{padding:0;border:0}
+  .hw td+td{margin-top:4px}
+  .hw-in td:nth-child(2)::before{content:"Feeds: "}
+}
+</style>
+
+<!-- PART 2: MARKUP -->
+  <details class="hw" id="howItWorks">
+    <summary>
+      <span class="hw-name">How it works</span>
+      <span class="hw-line" id="hwLine">the morning run, what feeds each part, and the settings you can change</span>
+      <span class="hw-tog"></span>
+    </summary>
+    <div class="hw-body">
+      <div>
+        <h3>The morning run</h3>
+        <p class="hw-sub">Monday to Friday, holidays included. Every step runs without you.</p>
+        <div class="hw-flow">
+          <div class="hw-step" style="--k:var(--char)"><b>1. Start</b><strong>6:00 AM</strong><span>Claude starts fresh, with no memory of yesterday.</span></div>
+          <div class="hw-step" style="--k:var(--navy)"><b>2. Read the rules</b><strong>1 file</strong><span>A saved instructions file says what to gather and how to write it.</span></div>
+          <div class="hw-step" style="--k:var(--teal)"><b>3. Gather</b><strong id="hwCount">10 inputs</strong><span>Your calendar, mail, tasks and job tracker, then weather and news.</span></div>
+          <div class="hw-step" style="--k:var(--bronze)"><b>4. Write</b><strong>Same page</strong><span>Yesterday&rsquo;s page is the template. The content changes, the design stays.</span></div>
+          <div class="hw-step" style="--k:var(--ox)"><b>5. Publish</b><strong>2 copies</strong><span>One private in Claude. One inside Notion, which opens only with the private key in its link.</span></div>
+        </div>
+      </div>
+      <div>
+        <h3>What feeds it</h3>
+        <p class="hw-sub" id="hwAsOf">Status is set by each morning&rsquo;s run.</p>
+        <div class="hw-key">
+          <span><span class="pill g">Working</span> read this morning, up to date</span>
+          <span><span class="pill y">Partial</span> read, but missing something recent</span>
+          <span><span class="pill y">Idle</span> read, but nothing new is being added</span>
+          <span><span class="pill r">Failed</span> could not be read</span>
+        </div>
+        <table class="hw-in">
+          <thead><tr><th scope="col">Input</th><th scope="col">Feeds</th><th scope="col">Where it comes from and what gets used</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><td>Calendar</td><td>Today</td><td>Your Outlook calendar: today&rsquo;s events and your next interview within 14 days. Google Calendar is only the backup.</td><td data-hw="calendar"></td></tr>
+            <tr><td>Inbox</td><td>Today</td><td>Your personal Outlook mail from the last 2 days, summarized into a private log a few times a day. Only mail that needs you to act is counted.</td><td data-hw="inbox"></td></tr>
+            <tr><td>Finance</td><td>Today</td><td>Receipts and payment notices that a separate finance scan logs in Notion. Each one is shown once.</td><td data-hw="finance"></td></tr>
+            <tr><td>Personal tasks</td><td>Tasks</td><td>Master Tasks in Notion. Overdue goes by the deadline, not the do date.</td><td data-hw="tasks"></td></tr>
+            <tr><td>Household tasks</td><td>Tasks, Gabrielle</td><td>Household Tasks in Notion. Yours go on the Tasks card, hers on the Gabrielle card. Shared tasks count on both.</td><td data-hw="household"></td></tr>
+            <tr><td>Job tracker</td><td>Job Hunt</td><td>Your rows only in the Notion job tracker: applied dates, roles waiting for your review, and the best next one.</td><td data-hw="jobs"></td></tr>
+            <tr><td>Observances</td><td>Observances</td><td>Websites that list national days. A day is kept only when two of them agree on the date.</td><td data-hw="observances"></td></tr>
+            <tr><td>Weather</td><td>Weather Snapshot</td><td>AccuWeather for Washington, D.C.: conditions now and today&rsquo;s forecast.</td><td data-hw="weather"></td></tr>
+            <tr><td>Church calendar</td><td>Subtitle, Catholic News</td><td>The U.S. bishops&rsquo; daily readings page, for the name of the day and any feast.</td><td data-hw="church"></td></tr>
+            <tr><td>News search</td><td>Sections III to VII, Thought for the Day</td><td>A live web search each morning, with sources linked. It looks for the last 24 hours first, or 72 for Career Radar. Older news carries its date.</td><td data-hw="news"></td></tr>
+          </tbody>
+        </table>
+        <p class="hw-foot">Not read: Gmail and work email.</p>
+      </div>
+      <div>
+        <h3>Settings you can change</h3>
+        <p class="hw-sub">To change one, tell me in the systems-optimization channel. I update this list and the instructions file together.</p>
+        <table class="hw-set">
+          <thead><tr><th scope="col">Setting</th><th scope="col">Set to</th></tr></thead>
+          <tbody>
+            <tr><td>Schedule</td><td>6:00 AM ET, Monday to Friday. Usually ready by 6:30.</td></tr>
+            <tr><td>Top cards</td><td>Today, Tasks, Gabrielle, Observances, in that order. Job Hunt sits below them.</td></tr>
+            <tr><td>Mail left out</td><td>Newsletters, promotions, donation appeals, surveys, job-board marketing, receipts, and sign-in or security notices.</td></tr>
+            <tr><td>Mail order</td><td>Employers and recruiters first, then the nearest deadline, then the newest.</td></tr>
+            <tr><td>Job target</td><td>5 applications a week, one per weekday.</td></tr>
+            <tr><td>News order</td><td>Career Radar, Grand Strategy, Catholic News, DC News, Supreme Court.</td></tr>
+            <tr><td>Career Radar</td><td>Up to 3 items on employers and sectors in the DC area, New York or remote, plus one line you could say in an interview.</td></tr>
+            <tr><td>Catholic News</td><td>Leads with Vatican politics and governance.</td></tr>
+            <tr><td>Length</td><td>Section leads up to 45 words, weather 25, Thought for the Day 40.</td></tr>
+            <tr><td>Never shown</td><td>Employers you&rsquo;re interviewing with, health details, what an appointment is for, phone numbers, meeting links and codes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>When something breaks</h3>
+        <table class="hw-set">
+          <thead><tr><th scope="col">Problem</th><th scope="col">What you&rsquo;ll see</th></tr></thead>
+          <tbody>
+            <tr><td>An input can&rsquo;t be read</td><td>Its card or section says so, and its status above reads Failed. The rest of the brief still runs.</td></tr>
+            <tr><td>The Notion copy doesn&rsquo;t update</td><td>A red line at the foot of the Claude copy. Notion keeps showing the last good brief.</td></tr>
+            <tr><td>The whole run fails</td><td>The date at the top is still the last good day&rsquo;s.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <script type="application/json" id="hw-data">{"asOf":"2026-12-24","inputs":{"calendar":{"s":"working"},"inbox":{"s":"partial","n":"Last checked 11:28 PM the night before, so overnight mail shows a day late."},"finance":{"s":"idle","n":"The finance scan has been paused since Dec 7."},"tasks":{"s":"working"},"household":{"s":"working"},"jobs":{"s":"working"},"observances":{"s":"working"},"weather":{"s":"working"},"church":{"s":"working"},"news":{"s":"working"}}}</script>
+  </details>
+
+<!-- PART 3: SCRIPT -->
+<script>
+/* How it works: fills each input's status from hw-data and remembers whether the section was left open. */
+(function(){
+  var el=document.getElementById('howItWorks'),raw=document.getElementById('hw-data');
+  if(!el||!raw)return;
+  try{if(localStorage.getItem('mb-how-open')==='1'){el.open=true;}}catch(e){}
+  el.addEventListener('toggle',function(){try{localStorage.setItem('mb-how-open',el.open?'1':'0');}catch(e){}});
+  var data={};try{data=JSON.parse(raw.textContent);}catch(e){}
+  var LOOK={working:['g','Working'],partial:['y','Partial'],idle:['y','Idle'],failed:['r','Failed']};
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var cells=el.querySelectorAll('[data-hw]'),tally={},inputs=data.inputs||{};
+  Array.prototype.forEach.call(cells,function(td){
+    var v=inputs[td.getAttribute('data-hw')]||{},look=LOOK[v.s]||['','Not reported'];
+    var p=document.createElement('span');p.className='pill '+look[0];p.textContent=look[1];td.textContent='';td.appendChild(p);
+    if(v.n){var s=document.createElement('small');s.textContent=v.n;td.appendChild(s);}
+    tally[look[1]]=(tally[look[1]]||0)+1;
+  });
+  var parts=[cells.length+' inputs'];
+  ['Working','Partial','Idle','Failed','Not reported'].forEach(function(k){if(tally[k])parts.push(tally[k]+' '+k.toLowerCase());});
+  document.getElementById('hwLine').textContent=parts.join(', ');
+  document.getElementById('hwCount').textContent=cells.length+' inputs';
+  var d=String(data.asOf||'').split('-');
+  if(d.length===3&&MON[+d[1]-1])document.getElementById('hwAsOf').textContent='Status as of the '+MON[+d[1]-1]+' '+(+d[2])+' run. The run sets it each morning.';
+})();
+</script>
