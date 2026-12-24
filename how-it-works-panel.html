@@ -82,7 +82,7 @@
           <thead><tr><th scope="col">Input</th><th scope="col">Feeds</th><th scope="col">Where it comes from and what gets used</th><th scope="col">Status</th></tr></thead>
           <tbody>
             <tr><td>Calendar</td><td>Today</td><td>Your Outlook calendar: today&rsquo;s events and your next interview within 14 days. Google Calendar is only the backup.</td><td data-hw="calendar"></td></tr>
-            <tr><td>Inbox</td><td>Today</td><td>Your personal Outlook mail from the last 2 days, summarized into a private log a few times a day. Only mail that needs you to act is counted.</td><td data-hw="inbox"></td></tr>
+            <tr><td>Inbox</td><td>Today</td><td>Your Outlook inbox, read directly for the last 2 days. Only mail that needs you to act is counted. Mail you&rsquo;ve answered, archived or deleted is left out.</td><td data-hw="inbox"></td></tr>
             <tr><td>Finance</td><td>Today</td><td>Receipts and payment notices that a separate finance scan logs in Notion. Each one is shown once.</td><td data-hw="finance"></td></tr>
             <tr><td>Personal tasks</td><td>Tasks</td><td>Master Tasks in Notion. Overdue goes by the deadline, not the do date.</td><td data-hw="tasks"></td></tr>
             <tr><td>Household tasks</td><td>Tasks, Gabrielle</td><td>Household Tasks in Notion. Yours go on the Tasks card, hers on the Gabrielle card. Shared tasks count on both.</td><td data-hw="household"></td></tr>
@@ -93,7 +93,7 @@
             <tr><td>News search</td><td>Sections III to VII, Thought for the Day</td><td>A live web search each morning, with sources linked. It looks for the last 24 hours first, or 72 for Career Radar. Older news carries its date.</td><td data-hw="news"></td></tr>
           </tbody>
         </table>
-        <p class="hw-foot">Not read: Gmail and work email.</p>
+        <p class="hw-foot">Not read: work email. Gmail isn&rsquo;t opened either, but mail sent to your Gmail address counts because it also lands in Outlook.</p>
       </div>
       <div>
         <h3>Settings you can change</h3>
@@ -103,7 +103,7 @@
           <tbody>
             <tr><td>Schedule</td><td>6:00 AM ET, Monday to Friday. Usually ready by 6:30.</td></tr>
             <tr><td>Top cards</td><td>Today, Tasks, Gabrielle, Observances, in that order. Job Hunt sits below them.</td></tr>
-            <tr><td>Mail left out</td><td>Newsletters, promotions, donation appeals, surveys, job-board marketing, receipts, and sign-in or security notices.</td></tr>
+            <tr><td>Mail left out</td><td>Newsletters, promotions, donation appeals, surveys, job-board marketing, receipts, sign-in or security notices, and notes that only confirm you applied.</td></tr>
             <tr><td>Mail order</td><td>Employers and recruiters first, then the nearest deadline, then the newest.</td></tr>
             <tr><td>Job target</td><td>5 applications a week, one per weekday.</td></tr>
             <tr><td>News order</td><td>Career Radar, Grand Strategy, Catholic News, DC News, Supreme Court.</td></tr>
@@ -126,7 +126,7 @@
         </table>
       </div>
     </div>
-    <script type="application/json" id="hw-data">{"asOf":"2026-12-24","inputs":{"calendar":{"s":"working"},"inbox":{"s":"partial","n":"Last checked 11:28 PM the night before, so overnight mail shows a day late."},"finance":{"s":"idle","n":"The finance scan has been paused since Dec 7."},"tasks":{"s":"working"},"household":{"s":"working"},"jobs":{"s":"working"},"observances":{"s":"working"},"weather":{"s":"working"},"church":{"s":"working"},"news":{"s":"working"}}}</script>
+    <script type="application/json" id="hw-data">{"asOf":"2026-12-24","inputs":{"calendar":{"s":"working"},"inbox":{"s":"partial","n":"This morning still used the old log. Direct reading starts Friday, Dec 25."},"finance":{"s":"idle","n":"The finance scan has been paused since Dec 7."},"tasks":{"s":"working"},"household":{"s":"working"},"jobs":{"s":"working"},"observances":{"s":"working"},"weather":{"s":"working"},"church":{"s":"working"},"news":{"s":"working"}}}</script>
   </details>
 
 <!-- PART 3: SCRIPT -->
