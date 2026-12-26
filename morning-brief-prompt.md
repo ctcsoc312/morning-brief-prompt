@@ -94,7 +94,9 @@ Gather, in order:
      (3) what was decided, against what is only proposed, drafted or stalled;
      (4) every detail bullet has a source link in the same card that supports it. Drop a bullet that has none;
      (5) every link opens the story it names. The USCCB readings address ends in the date as MMDDYY: check that the year is this year.
-     If the main source cannot be opened, use another outlet's report you can open. If there is none, say in p.what who reports it, and claim nothing more. After all five cards are written, reread them once against your sources before publishing.
+     If the main source cannot be opened, use another outlet's report you can open. If there is none, say in p.what who reports it, and claim nothing more. Quote a speech, homily or document only for what it said itself: never move words from one to another.
+     A time span ("48 hours", "this week", "two days left") must be true counted from today's date. Never copy one from an older article: write the calendar date instead.
+     Final check, after all five cards are written and before publishing: list every detail bullet with the link that supports it, and delete each bullet that has none. A general line such as "several organizations are hiring" always fails this check unless a link in the card shows those openings.
    - Graphics: draw only with these, by setting data attributes on an empty <div class="vz" ...></div>. Use one only when it shows real numbers, dates or a place from the story; otherwise leave it out. data-title is an optional short caption.
      vote: data-viz="vote" data-yes="56" data-no="42" data-need="60" (add data-total for a body that is not 100 members, for example 435).
      steps, 2 to 4 dated events: data-viz="steps" data-items="Dec 20|Vote fails;Dec 28|Recall sought;Jan 3|New Congress".
