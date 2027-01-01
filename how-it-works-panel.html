@@ -49,6 +49,34 @@
   .hw td+td{margin-top:4px}
   .hw-in td:nth-child(2)::before{content:"Feeds: "}
 }
+/* How it works on a computer: a menu on the left, one topic at a time, settings in two columns. Phones and small windows keep the single column. */
+.hw-nav{display:none}
+@media (min-width:1080px){
+  .hw-body.tabs{grid-template-columns:230px minmax(0,1fr);gap:0;padding:0;border-top:1px solid var(--line)}
+  .hw-body.tabs>.hw-nav{display:flex;flex-direction:column;grid-row:1/span 9;border-right:1px solid var(--line);padding:10px 0}
+  .hw-nav button{display:grid;gap:2px;text-align:left;background:none;border:0;border-left:3px solid transparent;border-radius:0;padding:11px 16px;cursor:pointer;font:13px/1.35 var(--f-ui);color:var(--muted)}
+  .hw-nav button b{font:600 14.5px/1.3 var(--f-ui);color:var(--ink)}
+  .hw-nav button:hover b{text-decoration:underline;text-underline-offset:3px}
+  .hw-nav button:focus-visible{outline:2px solid var(--ox);outline-offset:-2px}
+  .hw-nav button[aria-selected="true"]{border-left-color:var(--c)}
+  .hw-nav button[aria-selected="true"] b{color:var(--c)}
+  .hw-body.tabs>.hw-pane{display:none;grid-column:2;padding:18px 24px 22px;min-width:0}
+  .hw-body.tabs>.hw-pane.on{display:block}
+  .hw-pane h3{font-size:21px}
+  .hw-pane h3+table{margin-top:12px}
+  .hw-step{padding:14px 15px 16px}
+  .hw-step strong{font-size:21px}
+  .hw-pane .hw-sub,.hw-pane .hw-foot{max-width:none}
+  .hw-in td:nth-child(1){width:15%}.hw-in td:nth-child(2){width:19%}.hw-in td:nth-child(4){width:19%}
+  .hw-set,.hw-set tbody,.hw-set tr{display:grid}
+  .hw table.hw-set{border:0}
+  .hw-set thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .hw-set tbody{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;border-bottom:1px solid var(--line)}
+  .hw-set tr{grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:14px;align-content:start;border-top:1px solid var(--line);padding:10px 0}
+  .hw-set td,.hw-set td:first-child{width:auto;padding:0;border:0}
+  .hw-set.three tbody{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hw-set.three tr{grid-template-columns:minmax(0,1fr);gap:5px}
+}
 </style>
 
 <!-- PART 2: MARKUP -->
@@ -124,7 +152,7 @@
         <table class="hw-set">
           <thead><tr><th scope="col">Problem</th><th scope="col">What you&rsquo;ll see</th></tr></thead>
           <tbody>
-            <tr><td>An input can&rsquo;t be read</td><td>Its card or section says so, and its status above reads Failed. The rest of the brief still runs.</td></tr>
+            <tr><td>An input can&rsquo;t be read</td><td>Its card or section says so, and its status under What feeds it reads Failed. The rest of the brief still runs.</td></tr>
             <tr><td>The Notion copy doesn&rsquo;t update</td><td>A red line at the foot of the Claude copy. Notion keeps showing the last good brief.</td></tr>
             <tr><td>The whole run fails</td><td>The date at the top is still the last good day&rsquo;s.</td></tr>
           </tbody>
@@ -142,6 +170,24 @@
   if(!el||!raw)return;
   try{if(localStorage.getItem('mb-how-open')==='1'){el.open=true;}}catch(e){}
   el.addEventListener('toggle',function(){try{localStorage.setItem('mb-how-open',el.open?'1':'0');}catch(e){}});
+  /* On a computer the section opens as a menu with one topic at a time. Each div in .hw-body is one topic. */
+  var box=el.querySelector('.hw-body'),SUB=['Start to finish','Sources and today\u2019s status','Order, limits and rules','What you\u2019d see'];
+  if(box){
+    var panes=Array.prototype.slice.call(box.children),nav=document.createElement('div'),tabs=[];
+    nav.className='hw-nav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','How it works topics');
+    var pick=function(i,save){panes.forEach(function(p,j){p.classList.toggle('on',i===j);tabs[j].setAttribute('aria-selected',i===j?'true':'false');tabs[j].tabIndex=i===j?0:-1;});if(save)try{localStorage.setItem('mb-how-tab',String(i));}catch(e){}};
+    panes.forEach(function(p,i){
+      var h=p.querySelector('h3'),b=document.createElement('button'),t=document.createElement('b'),u=document.createElement('span');
+      p.classList.add('hw-pane');b.type='button';b.setAttribute('role','tab');t.textContent=h?h.textContent:'Topic '+(i+1);u.textContent=SUB[i]||'';b.appendChild(t);b.appendChild(u);
+      b.addEventListener('click',function(){pick(i,true);});
+      b.addEventListener('keydown',function(e){var s=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(!s)return;e.preventDefault();var j=(i+s+tabs.length)%tabs.length;tabs[j].focus();pick(j,true);});
+      tabs.push(b);nav.appendChild(b);
+      var g=p.querySelector('.hw-set');if(g&&g.querySelectorAll('tbody tr').length===3)g.classList.add('three');
+    });
+    box.insertBefore(nav,box.firstChild);box.classList.add('tabs');
+    var at=0;try{at=+localStorage.getItem('mb-how-tab')||0;}catch(e){}
+    pick(panes[at]?at:0,false);
+  }
   var data={};try{data=JSON.parse(raw.textContent);}catch(e){}
   var LOOK={working:['g','Working'],partial:['y','Partial'],idle:['y','Idle'],failed:['r','Failed']};
   var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
